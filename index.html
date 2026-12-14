@@ -4,10 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>원무팀 직원을 위한 다빈도 의학용어 정리</title>
 <link rel="stylesheet" href="style.css?v=0.2">
-<link rel="stylesheet" href="hallym-theme.css?v=0.3">
+<link rel="stylesheet" href="hallym-theme.css?v=0.4">
 </head>
 <body>
-<header><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">＋</span> 원무팀 의학용어 참고집</a><span class="edition">HALLYM · 원무팀 업무 참고자료</span></header>
+<header><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">＋</span> 원무팀 의학용어 참고집</a><nav class="header-links"><span class="edition">HALLYM · 원무팀 업무 참고자료</span><a href="sources.html">출처·참고자료</a></nav></header>
 <main>
 <div class="intro"><div><p class="eyebrow">그림으로 이해하고, 업무에서 바로 찾아보는 의학용어</p><h1><span>원무팀 직원을 위한</span><br>다빈도 의학용어 정리</h1><p>궁금한 부위를 누르면 관련 용어와 쉬운 설명을 볼 수 있습니다.</p></div><label class="search"><span>용어 바로 찾기</span><input id="search" type="search" placeholder="예: SDH, 경추, 원위지골, 나선" autocomplete="off"></label></div>
 <div class="layout">
@@ -19,14 +19,17 @@
 <g class="hotspot" data-region="chest" role="button" tabindex="0" aria-label="가슴 선택"><ellipse cx="604" cy="364" rx="80" ry="120"/><path d="M685 360H803"/><text x="818" y="375">가슴</text></g>
 <g class="hotspot" data-region="abdomen" role="button" tabindex="0" aria-label="배 골반 선택"><ellipse cx="580" cy="584" rx="59" ry="105"/><path d="M643 575H784"/><text x="800" y="590">배·골반</text></g>
 <g class="hotspot" data-region="hand" role="button" tabindex="0" aria-label="손 선택"><ellipse cx="211" cy="774" rx="65" ry="90"/><ellipse cx="810" cy="774" rx="65" ry="90"/><path d="M170 849H83"/><text x="38" y="894">손</text></g>
-<g class="hotspot" data-region="leg" role="button" tabindex="0" aria-label="다리 선택"><rect x="374" y="881" width="97" height="505" rx="45"/><path d="M374 1085H203"/><text x="88" y="1100">다리</text></g>
+<g class="hotspot" data-region="arm" role="button" tabindex="0" aria-label="어깨와 팔 선택"><ellipse cx="350" cy="307" rx="57" ry="63"/><ellipse cx="675" cy="307" rx="57" ry="63"/><rect x="264" y="360" width="72" height="300" rx="35"/><rect x="690" y="360" width="72" height="300" rx="35"/><path d="M330 350H180"/><text x="30" y="365">어깨·팔</text></g>
+<g class="hotspot" data-region="leg" role="button" tabindex="0" aria-label="다리 선택"><rect x="374" y="750" width="97" height="636" rx="45"/><path d="M374 1085H203"/><text x="88" y="1100">다리·발</text><ellipse cx="415" cy="1440" rx="61" ry="53"/><ellipse cx="605" cy="1440" rx="61" ry="53"/></g>
 </svg>
 <nav id="regions" aria-label="부위 목록"></nav><p class="map-note">그림이나 부위 버튼을 눌러보세요.</p></aside>
-<section class="workspace"><div class="breadcrumb" id="breadcrumb">인체 지도 / 머리</div><div class="section-head"><h2 id="region-title">머리</h2><span id="count"></span></div><div id="categories" class="categories" role="group" aria-label="자료 분류"></div><div id="topics" aria-live="polite"></div></section>
+<section class="workspace"><div class="breadcrumb" id="breadcrumb">인체 지도 / 머리</div><div class="section-head"><h2 id="region-title">머리</h2><span id="count"></span></div><div id="categories" class="categories" role="group" aria-label="자료 분류"></div><nav id="topic-index" class="topic-index" aria-label="현재 부위의 용어 목록"></nav><div id="topics" aria-live="polite"></div></section>
 </div>
-<section class="principles"><strong>조금씩 쌓아가는 그림 참고집</strong><p>한 항목은 ‘한눈에 보는 그림 → 용어 뜻 → 표기 예시 → 헷갈리는 점 → 참고 출처’로 구성합니다. 현재 머리·척추·손의 기초 자료를 수록했습니다.</p></section>
+<section class="principles"><strong>조금씩 쌓아가는 그림 참고집</strong><p>한 항목은 ‘한눈에 보는 그림 → 용어 뜻 → 표기 예시 → 헷갈리는 점 → 참고 출처’로 구성합니다. 현재 머리·척추·어깨·팔·손·다리·발의 기초 자료를 수록했습니다.</p></section>
+<div class="feedback"><strong>수정·추가 의견을 기다립니다.</strong><p>내용 수정이 필요하거나 추가할 용어가 있으면 메일로 알려주세요. <a href="mailto:4goon@hallym.or.kr">4goon@hallym.or.kr</a></p></div>
 <footer>용어 이해를 위한 학습 자료입니다. 실제 기록의 약어와 진단 의미는 문맥 및 해당 부서 기준으로 확인하세요. <span>내용 확인: 2026.12.14</span></footer>
 </main>
 <dialog id="viewer"><div class="dialog-bar"><strong id="viewer-title"></strong><button id="close-viewer" type="button">닫기 ×</button></div><div id="viewer-content"></div></dialog>
-<script src="app.js?v=0.2"></script>
+<script src="app.js?v=0.4"></script>
+<script src="additional-topics.js?v=0.4"></script>
 </body></html>
