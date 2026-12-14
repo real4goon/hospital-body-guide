@@ -1,0 +1,69 @@
+/* Hallym Medical Center HI reference: https://www.hallym.or.kr/ptp003.jsp?req_gubun=2
+   Official base: Hallym Pink RGB 234,97,118 (#EA6176), Gray RGB 114,113,113 (#727171).
+   Pale backgrounds and darker interaction colors are accessible UI adaptations. */
+:root {
+  --hallym-pink:#ea6176;
+  --hallym-gray:#727171;
+  --accent:#b73350;
+  --pink-light:#fff0f3;
+  --ink:#363638;
+  --muted:#69666a;
+  --teal:var(--accent);
+  --line:#e4dfe1;
+  --paper:#f6f5f6;
+}
+body {background:var(--paper);color:var(--ink)}
+header {border-top:5px solid var(--hallym-pink);border-bottom:1px solid var(--line)}
+.brand {color:#4d4b4e;letter-spacing:-.4px}
+.brand-icon {background:var(--hallym-pink);color:#fff;border-radius:9px;flex-shrink:0}
+.edition {color:var(--hallym-gray);letter-spacing:.04em}
+main {padding-top:30px}
+.intro {padding:30px 34px;background:#fff;border:1px solid var(--line);border-left:5px solid var(--hallym-pink);border-radius:18px;box-shadow:0 4px 18px #40303803}
+.intro .eyebrow {color:var(--accent);font-size:12px;letter-spacing:.01em}
+.intro h1 {font-size:34px;line-height:1.4;letter-spacing:-1.4px;color:#39383b;margin:10px 0 14px}
+.intro h1 span {font-size:25px;font-weight:500;color:var(--hallym-gray);letter-spacing:-.8px}
+.intro p {font-size:13px;color:var(--muted)}
+.search {min-width:300px;max-width:360px}
+.search span {color:#555257}
+.search input {border:1px solid #d7ced2;background:#fcfafb}
+.search input:focus {border-color:var(--hallym-pink);background:#fff;outline:3px solid #ea617620;outline-offset:2px}
+.map-panel,.card {border-color:var(--line);box-shadow:0 4px 20px #39303904;border-radius:18px}
+.panel-title {border-bottom:1px solid var(--line);padding-bottom:14px}
+.panel-title h2 {color:#514e52}
+.panel-title span,.map-note {color:#787378}
+.hotspot text {fill:#656066}
+.hotspot path {stroke:#b4a7ad}
+.hotspot:hover ellipse,.hotspot:hover rect,
+.hotspot.selected ellipse,.hotspot.selected rect,
+.hotspot:focus ellipse,.hotspot:focus rect {fill:#ea61761c;stroke:var(--hallym-pink)}
+.hotspot.selected text {fill:var(--accent)}
+#regions button {background:#f7f5f6;color:#656066;border-color:#e5dfe2}
+#regions button:hover {background:var(--pink-light);border-color:#e9b5c0}
+#regions button.selected {background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.section-head h2 {color:#464248}
+.breadcrumb {color:#7a7279}
+.categories button {border-color:#dfd8dc;color:#6b6269;background:#fff}
+.categories button:hover {background:#fff7f9;border-color:#e4b6c1}
+.categories button.active {background:#575157;border-color:#575157;color:#fff}
+.card-top {border-top:3px solid #ea6176;background:linear-gradient(180deg,#fdf9fa 0%,#fff 100%)}
+.card h3 {color:#423d43}
+.tag {color:#9d2943;background:#fce8ed;border:1px solid #f2cbd4}
+.figure {border-color:#eee7eb;background:#fff}
+.figure button,.dialog-bar button {color:#8f2c43;background:#fff7f9;border-color:#e6c4ce}
+.figure button:hover,.dialog-bar button:hover {background:#fbe7ed;border-color:#cf8093}
+.atlas-image {aspect-ratio:3/2;object-fit:contain}
+.tip {border-left-color:var(--hallym-pink);background:#fff3f5;color:#5f404a;border-radius:0 8px 8px 0}
+th {background:#f2eff1;color:#665d65}
+th,td {border-bottom-color:#e9e3e7}
+td:first-child {color:#59434d}
+.sources a {color:#a42d49;text-underline-offset:3px}
+.empty {border-color:#d8c6cf;background:#fffcfd}
+.empty [data-reset] {padding:8px 16px;color:#fff;border:0;background:var(--accent);border-radius:8px}
+.principles {background:#f0e8ec;border:1px solid #e6d7df;border-left:4px solid var(--hallym-pink);color:#5b4650}
+.principles p {color:#776770}
+dialog::backdrop {background:#30272e99}
+.dialog-bar {border-top:4px solid var(--hallym-pink);border-bottom-color:var(--line);color:#51424a}
+button:focus-visible,a:focus-visible,.hotspot:focus-visible {outline-color:#a52d48}
+@media(max-width:1050px){.intro{gap:22px;padding:26px}.intro h1{font-size:29px}.intro h1 span{font-size:22px}.search{min-width:260px}}
+@media(max-width:850px){.intro{padding:22px;border-radius:14px}.intro h1{font-size:27px;letter-spacing:-1px}.intro h1 span{font-size:21px}.search{min-width:0;max-width:none}.intro .eyebrow{font-size:11px}.brand{font-size:16px}header{border-top-width:4px}.principles{border-radius:12px}}
+@media print{.card{box-shadow:none}.intro{box-shadow:none}}
