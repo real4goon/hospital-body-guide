@@ -1,0 +1,7 @@
+Paperlogy / 페이퍼로지
+Copyright © 2024 PT& / 피티앤
+제작: 이주임(피티꾼), 기획: 김도균(페이퍼로지)
+공식 배포: https://freesentation.blog/paperlogyfont
+웹폰트 배포: https://github.com/fonts-archive/Paperlogy
+SIL Open Font License 1.1: OFL-1.1.txt
+폰트 파일은 수정하지 않았습니다.

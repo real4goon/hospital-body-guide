@@ -1,0 +1,5 @@
+/* Paperlogy: Copyright © 2024 PT&. SIL Open Font License 1.1; see OFL-1.1.txt. */
+@font-face{font-family:Paperlogy;src:url('Paperlogy-4Regular.woff2') format('woff2');font-weight:100 400;font-style:normal;font-display:swap}
+@font-face{font-family:Paperlogy;src:url('Paperlogy-5Medium.woff2') format('woff2');font-weight:500 600;font-style:normal;font-display:swap}
+@font-face{font-family:Paperlogy;src:url('Paperlogy-7Bold.woff2') format('woff2');font-weight:700 900;font-style:normal;font-display:swap}
+body,button,input,select,textarea,svg text{font-family:Paperlogy,"Malgun Gothic",system-ui,sans-serif}

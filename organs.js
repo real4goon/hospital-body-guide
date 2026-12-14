@@ -1,11 +1,14 @@
 'use strict';
 const organCatalog={"liver": ["간", "Liver", "주로 환자의 오른쪽 윗배에 있습니다."], "gallbladder": ["담낭", "Gallbladder", "간 아래쪽의 작은 주머니입니다."], "stomach": ["위", "Stomach", "주로 환자의 왼쪽 윗배에 있습니다."], "pancreas": ["췌장", "Pancreas", "위의 뒤쪽에 가로로 놓인 장기입니다."], "spleen": ["비장", "Spleen", "환자의 왼쪽 윗배, 위의 뒤가쪽에 있습니다."], "bowel": ["소장·대장", "Small / large intestine", "소장은 가운데, 대장은 그 주변을 둘러싸는 모습으로 구분합니다."], "appendix": ["충수", "Appendix", "보통 오른쪽 아랫배의 맹장에 붙어 있습니다."], "rectum": ["직장", "Rectum", "골반 안에서 항문으로 이어지는 대장의 끝쪽입니다."], "kidney": ["신장", "Kidney", "등 쪽 갈비뼈 아래, 척추 양옆에 있습니다."], "ureter": ["요관", "Ureter", "신장과 방광 사이의 관입니다."], "bladder": ["방광", "Urinary bladder", "골반 안에서 소변을 저장합니다."], "urethra": ["요도", "Urethra", "방광에서 몸 밖으로 이어지는 관입니다."]};
 function renderOrganPicker(){
- const box=document.getElementById('organ-picker');box.hidden=region!=='abdomen'||!!document.getElementById('search').value.trim();
+ const box=document.getElementById('organ-picker');
+ const catalog=region==='abdomen'?organCatalog:typeof extraOrganCatalog!=='undefined'?extraOrganCatalog[region]:null;
+ box.hidden=!catalog||!!document.getElementById('search').value.trim();
  if(box.hidden){box.innerHTML='';return;}
- box.innerHTML=`<div class="organ-heading"><strong>어느 장기가 궁금하세요?</strong><span>좌우 위치는 환자 기준</span></div><div class="organ-buttons"><button type="button" data-organ="all" class="${!selectedOrgan?'active':''}" aria-pressed="${!selectedOrgan}">전체 보기</button>${Object.entries(organCatalog).map(([key,o])=>`<button type="button" data-organ="${key}" class="${selectedOrgan===key?'active':''}" aria-pressed="${selectedOrgan===key}"><strong>${o[0]}</strong><small>${o[1]}</small></button>`).join('')}</div>`;
- if(selectedOrgan){const o=organCatalog[selectedOrgan];box.innerHTML+=`<div class="organ-focus"><strong>${o[0]} <span>${o[1]}</span></strong><p>${o[2]}</p><small>아래 그림과 표에서 주변 장기와 함께 비교하세요.</small></div>`;}
+ box.innerHTML=`<div class="organ-heading"><strong>어느 구조가 궁금하세요?</strong><span>이름을 누르면 관련 그림과 표가 나옵니다.</span></div><div class="organ-buttons"><button type="button" data-organ="all" class="${!selectedOrgan?'active':''}" aria-pressed="${!selectedOrgan}">전체 보기</button>${Object.entries(catalog).map(([key,o])=>`<button type="button" data-organ="${key}" class="${selectedOrgan===key?'active':''}" aria-pressed="${selectedOrgan===key}"><strong>${o[0]}</strong><small>${o[1]}</small></button>`).join('')}</div>`;
+ if(selectedOrgan&&catalog[selectedOrgan]){const o=catalog[selectedOrgan];box.innerHTML+=`<div class="organ-focus"><strong>${o[0]} <span>${o[1]}</span></strong><p>${o[2]}</p><small>아래 그림과 표에서 주변 구조와 함께 비교하세요.</small></div>`;}
 }
+
 topics.push(...[
   {
     "id": "palm",
