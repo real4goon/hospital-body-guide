@@ -4,11 +4,12 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import catalog from 'open-anatomy-3d/catalog.json';
 import {GROUPS,REGION_NAMES,groupForRegion,destination,surfaceDestination} from './anatomy-regions.mjs';
+import {maleSurfacePoint} from './anatomy-display.mjs';
 
 const el=id=>document.getElementById(id),shell=el('anatomy-explorer'),host=el('anatomy-canvas');
 const status=el('anatomy-status'),label=el('anatomy-hover'),dialog=el('explorer-dialog');
 const byKey=Object.fromEntries(catalog.map(x=>[x.key,x]));
-const state={sex:'male',layer:'body',group:'all',selected:'',organ:'',side:'',label:'',loaded:false};
+const state={sex:'male',layer:'body',group:'all',selected:'',organ:'',side:'',label:'',loaded:false,interaction:'rotate'};
 let renderer,controls,camera,scene,currentModel,height=1.75,animation=null,frame=0,visible=true,hovered=null;
 let selectedMesh=null,down=null,loadSerial=0,lastAngle=0,pendingBounds=null;
 let lungTemplatePromise=null,pickMeshes=[];
@@ -24,9 +25,10 @@ function updateControls(){
  shell.querySelectorAll('[data-anatomy-sex]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anatomySex===state.sex)));
  el('anatomy-path').textContent=state.group==='all'?'전신 · 큰 구역부터 선택하세요':`전신 / ${GROUPS[state.group].label} 확대`;
  const keys=state.group==='all'?[]:GROUPS[state.group].regions;
- el('anatomy-region-choices').innerHTML=keys.map(k=>`<button type="button" data-region="${k}" aria-pressed="${state.selected===k}">${REGION_NAMES[k]}</button>`).join('');
- el('anatomy-choice-title').textContent=state.group==='all'?'먼저 큰 구역을 골라보세요':'세부 부위 선택';
- el('anatomy-choice-guide').hidden=state.group!=='all';
+ el('anatomy-region-choices').innerHTML=state.group==='all'?Object.entries(GROUPS).filter(([k])=>k!=='all').map(([k,g])=>`<button type="button" data-focus-group="${k}">${g.label} ↗</button>`).join(''):keys.map(k=>`<button type="button" data-region="${k}" aria-pressed="${state.selected===k}">${REGION_NAMES[k]}</button>`).join('');
+ el('anatomy-choice-title').textContent=state.group==='all'?'어느 부위를 볼까요?':'세부 부위 선택';
+ el('anatomy-choice-guide').hidden=true;
+ shell.querySelectorAll('[data-interaction]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.interaction===state.interaction)));
  const selectedHere=state.selected&&(state.group==='all'||keys.includes(state.selected));
  el('anatomy-read').disabled=!selectedHere;
  el('anatomy-read').textContent=selectedHere?`${state.label||REGION_NAMES[state.selected]} 자료 보기 ↓`:'부위를 선택하면 자료를 볼 수 있어요';
@@ -49,11 +51,13 @@ function draw(now){
 }
 function fit(box,direction=null){
  if(!camera||box.isEmpty())return;
- const center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+ const center=box.getCenter(new THREE.Vector3());
  const vfov=THREE.MathUtils.degToRad(camera.fov),hfov=2*Math.atan(Math.tan(vfov/2)*camera.aspect);
- const distance=Math.max(size.y/(2*Math.tan(vfov/2)),Math.max(size.x,size.z)/(2*Math.tan(hfov/2)))*1.28+.06;
  const dir=direction?direction.clone().normalize():camera.position.clone().sub(controls.target).normalize();
  if(dir.lengthSq()===0)dir.set(0,0,1);
+ const right=new THREE.Vector3().crossVectors(camera.up,dir).normalize();if(right.lengthSq()<.01)right.set(1,0,0);const up=new THREE.Vector3().crossVectors(dir,right).normalize();let distance=.18;
+ for(const x of [box.min.x,box.max.x])for(const y of [box.min.y,box.max.y])for(const z of [box.min.z,box.max.z]){const delta=new THREE.Vector3(x,y,z).sub(center),depth=delta.dot(dir);distance=Math.max(distance,depth+Math.abs(delta.dot(up))/Math.tan(vfov/2),depth+Math.abs(delta.dot(right))/Math.tan(hfov/2));}
+ distance=distance*1.10+.025;
  const pos=center.clone().addScaledVector(dir,Math.max(.18,distance));
  animation={start:performance.now(),duration:reducedMotion?1:620,fromCamera:camera.position.clone(),fromTarget:controls.target.clone(),camera:pos,target:center};
  pendingBounds=box.clone();requestFrame();
@@ -116,6 +120,9 @@ async function loadModel(sex){
    // The upstream "lung" meshes are airway/vascular trees, not outer lung surfaces.
    // Add the five HRA lobe surfaces and fit their display bounds to this reference body.
    gltf.scene.updateMatrixWorld(true);
+   let adjusted=0;
+   if(sex==='male')gltf.scene.traverse(n=>{if(n.isMesh&&n.userData.system==='skin'){n.geometry=n.geometry.clone();const source=n.geometry.getAttribute('position'),positions=new THREE.Float32BufferAttribute(new Float32Array(source.count*3),3),inverse=n.matrixWorld.clone().invert();for(let i=0;i<source.count;i++){const world=new THREE.Vector3().fromBufferAttribute(source,i).applyMatrix4(n.matrixWorld),next=maleSurfacePoint(world),local=new THREE.Vector3(next.x,next.y,next.z).applyMatrix4(inverse);positions.setXYZ(i,local.x,local.y,local.z);if(Math.abs(next.x-world.x)+Math.abs(next.y-world.y)+Math.abs(next.z-world.z)>1e-7)adjusted++;}n.geometry.setAttribute('position',positions);n.geometry.deleteAttribute('normal');n.geometry.computeVertexNormals();n.geometry.computeBoundingBox();n.geometry.computeBoundingSphere();}});
+   gltf.scene.userData.displayAdjusted=adjusted;
    const airwayBounds=new THREE.Box3();
    for(const key of ['lung_l','lung_r']){const n=gltf.scene.getObjectByName(key);if(n){airwayBounds.union(new THREE.Box3().setFromObject(n));n.traverse(m=>{if(m.isMesh)m.userData.airwayOnly=true;});}}
    const bodyBounds=new THREE.Box3().setFromObject(gltf.scene.getObjectByName('skin'));
@@ -131,13 +138,14 @@ async function loadModel(sex){
   if(serial!==loadSerial)return;if(currentModel)scene.remove(currentModel);currentModel=cache.get(sex);scene.add(currentModel);currentModel.updateMatrixWorld(true);
   boxes.clear();currentModel.traverse(n=>{if(n.isMesh)boxes.set(n.name,new THREE.Box3().setFromObject(n));});
   const whole=boxes.get('skin')||new THREE.Box3().setFromObject(currentModel);boxes.set('whole',whole);height=whole.max.y-whole.min.y;
-  state.loaded=true;host.setAttribute('aria-busy','false');host.dataset.model=sex;host.dataset.meshes=String(boxes.size-1);applyLayer();setGroup(state.group);host.classList.add('is-ready');
+  state.loaded=true;host.setAttribute('aria-busy','false');host.dataset.model=sex;host.dataset.displayAdjusted=String(currentModel.userData.displayAdjusted||0);host.dataset.meshes=String(boxes.size-1);applyLayer();setGroup(state.group);host.classList.add('is-ready');
   el('anatomy-retry').hidden=true;
  }catch(error){if(serial!==loadSerial)return;host.setAttribute('aria-busy','false');host.dataset.error='load';say('3D 모형을 불러오지 못했습니다. 다시 시도하거나 아래 부위 이름으로 자료를 선택하세요.');el('anatomy-retry').hidden=false;console.error('Anatomy model load failed',error);}
 }
 function resize(){
- if(!renderer)return;const r=host.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();requestFrame();
+ if(!renderer)return;const r=host.getBoundingClientRect();if(!r.width||!r.height)return;const changed=Math.abs(camera.aspect-r.width/r.height)>.02;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();if(changed&&state.loaded)fit(pendingBounds||groupBox(state.group));requestFrame();
 }
+function panModel(dx,dy){if(!camera)return;animation=null;const pixels=2*camera.position.distanceTo(controls.target)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(host.clientHeight,1),delta=new THREE.Vector3(dx*pixels,dy*pixels,0).applyQuaternion(camera.quaternion);camera.position.sub(delta);controls.target.sub(delta);controls.update();requestFrame();}
 function chooseRegion(detail){
  state.selected=detail.region;state.organ=detail.organ||'';state.side=detail.side||'';state.label=detail.label||REGION_NAMES[detail.region];
  state.group=groupForRegion(detail.region);updateControls();
@@ -156,6 +164,9 @@ shell.addEventListener('click',e=>{
  if(b.dataset.anatomySex&&b.dataset.anatomySex!==state.sex)loadModel(b.dataset.anatomySex);
  if(b.dataset.camera){const dirs={front:new THREE.Vector3(0,0,1),back:new THREE.Vector3(0,0,-1),left:new THREE.Vector3(1,0,0),right:new THREE.Vector3(-1,0,0)};fit(groupBox(state.group),dirs[b.dataset.camera]);}
  if(b.id==='anatomy-home'){setGroup('all',false);fit(groupBox('all'),new THREE.Vector3(0,0,1));}
+ if(b.id==='anatomy-fit')fit(pendingBounds||groupBox(state.group));
+ if(b.dataset.interaction){state.interaction=b.dataset.interaction;if(controls){controls.mouseButtons.LEFT=state.interaction==='pan'?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;controls.touches.ONE=state.interaction==='pan'?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;}updateControls();say(state.interaction==='pan'?'이동 모드: 모형을 끌어 위·아래·좌우 위치를 옮기세요.':'회전 모드: 모형을 끌어 돌려보세요.');}
+ if(b.dataset.pan){const moves={up:[0,70],down:[0,-70],left:[-70,0],right:[70,0]};panModel(...moves[b.dataset.pan]);}
  if(b.dataset.zoom&&camera){animation=null;const v=camera.position.clone().sub(controls.target),distance=THREE.MathUtils.clamp(v.length()*Number(b.dataset.zoom),controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(v.normalize().multiplyScalar(distance));controls.update();requestFrame();}
  if(b.id==='anatomy-expand')openExpanded();if(b.id==='anatomy-collapse')dialog.close();
  if(b.id==='anatomy-retry')loadModel(state.sex);
@@ -171,9 +182,8 @@ try{
  const key=new THREE.DirectionalLight('#fff5ed',3.1);key.position.set(2,3,4);scene.add(key);const fill=new THREE.DirectionalLight('#e1eaff',2.1);fill.position.set(-3,1,-3);scene.add(fill);
  camera=new THREE.PerspectiveCamera(35,1,.008,30);camera.position.set(0,.88,3.3);
  controls=new OrbitControls(camera,renderer.domElement);controls.target.set(0,.85,0);controls.enableDamping=true;controls.dampingFactor=.12;controls.minDistance=.12;controls.maxDistance=7;controls.minPolarAngle=.05;controls.maxPolarAngle=Math.PI-.05;controls.enablePan=true;
- // Plain wheel scrolls the document; Ctrl+wheel / pinch zooms the model.
- controls.enableZoom=true;controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
- renderer.domElement.addEventListener('wheel',e=>{e.stopImmediatePropagation();if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();animation=null;const v=camera.position.clone().sub(controls.target),d=THREE.MathUtils.clamp(v.length()*Math.exp(e.deltaY*.002),.12,7);camera.position.copy(controls.target).add(v.normalize().multiplyScalar(d));requestFrame();},{passive:false,capture:true});
+ controls.enableZoom=true;controls.zoomToCursor=true;controls.zoomSpeed=.75;controls.screenSpacePanning=true;controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+ renderer.domElement.addEventListener('wheel',e=>{animation=null;if(!e.shiftKey)return;e.preventDefault();e.stopImmediatePropagation();panModel(-e.deltaX,e.deltaY*.6);},{passive:false,capture:true});
  controls.addEventListener('start',()=>{animation=null;});controls.addEventListener('change',requestFrame);
  renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,time:performance.now()};});
  renderer.domElement.addEventListener('pointermove',e=>{if(down)return;const h=meshFromHit(e);clearHover();if(h){hovered=h.object;if(hovered!==selectedMesh&&h.object.userData.system!=='skin')setHighlight(hovered,'hover');const d=hitDestination(h);label.textContent=d?`${d.label}${d.side==='left'?' · 환자 왼쪽':d.side==='right'?' · 환자 오른쪽':''} · ${state.group==='all'&&state.layer==='body'?'눌러서 확대':'눌러서 선택'}`:'드래그로 회전하세요.';}requestFrame();});

@@ -8,11 +8,11 @@
 
 ## 3D 인체 탐색
 
-전신에서 머리·목 / 상체·장기 / 어깨·팔·손 / 골반·생식기 / 다리·무릎 / 발목·발로 확대합니다. 드래그로 자유 회전하고 ＋/−, Ctrl+휠, 핀치로 확대·축소합니다. 앞·뒤·좌·우 바로가기, 전신으로 초기화, 넓게 보기, 큰 부위 이름 버튼과 자료 보기·지도 복귀를 제공합니다. 뼈·근육·장기 표시와 남녀 모형 전환도 가능합니다. 기존 2D 지도와 전체 부위 목록은 접어 둔 보조 경로입니다.
+전신에서 머리·목 / 상체·장기 / 어깨·팔·손 / 골반·생식기 / 다리·무릎 / 발목·발로 확대합니다. 드래그로 자유 회전하고 ＋/−, 휠, 핀치로 확대·축소합니다. 회전·이동 전환, Shift+휠과 방향 버튼으로 위치 이동, 화면 맞춤, 앞·뒤·좌·우 바로가기, 전신으로 초기화, 넓게 보기, 큰 부위 이름 버튼과 자료 보기·지도 복귀를 제공합니다. 뼈·근육·장기 표시와 남녀 모형 전환도 가능합니다. 기존 2D 지도와 전체 부위 목록은 접어 둔 보조 경로입니다.
 
 `anatomy-male.glb`, `anatomy-female.glb`, `lung-surfaces.glb`, `anatomy-viewer.js`는 모두 저장소 내부에서 읽습니다. 남성 모형을 먼저 읽고 여성 모형은 선택할 때 읽습니다. Three.js·모델은 CDN 실행 경로에 의존하지 않습니다. 3D 표시를 사용할 수 없는 환경에서도 구역·이름 버튼으로 자료를 선택할 수 있습니다.
 
-3D 코드를 변경하면 `npm install --ignore-scripts` 후 `npm run build:3d`를 실행합니다. `anatomy-viewer-src.mjs`와 `anatomy-regions.mjs`가 소스이고 `anatomy-viewer.js`는 배포용 묶음입니다. 고정 버전은 package.json에 기재했습니다. 모형 출처·수정 내역은 `MODEL-PROVENANCE.md`, 원본 저작권 고지는 `MODEL-ATTRIBUTION.md`, 라이선스는 `MODEL-LICENSE.md`를 확인합니다.
+3D 코드를 변경하면 `npm install --ignore-scripts` 후 `npm run build:3d`를 실행합니다. `anatomy-viewer-src.mjs`, `anatomy-regions.mjs`, `anatomy-display.mjs`가 소스이고 `anatomy-viewer.js`는 배포용 묶음입니다. 고정 버전은 package.json에 기재했습니다. 모형 출처·수정 내역은 `MODEL-PROVENANCE.md`, 원본 저작권 고지는 `MODEL-ATTRIBUTION.md`, 라이선스는 `MODEL-LICENSE.md`를 확인합니다.
 
 ## 현재 자료
 
@@ -39,3 +39,5 @@
 이 폴더의 파일을 저장소 루트에 올린 뒤 Settings → Pages → Deploy from a branch → main / (root)를 선택합니다. `.nojekyll`이 포함되어 있습니다.
 
 환자정보나 병원 내부 문서는 수록하지 않습니다. 본 자료는 용어 이해를 위한 학습 참고집입니다.
+
+검색은 공백을 무시하고 입력창 아래 결과를 즉시 표시합니다. Enter·검색 버튼·추천 자료를 누르면 본문으로 이동합니다. `reproductive-guide.js`는 남녀 생식기관의 한글 위치 모식도와 접을 수 있는 NCI 영문 원본을 제공합니다.
