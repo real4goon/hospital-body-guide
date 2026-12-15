@@ -4,7 +4,15 @@
 
 ## 실행
 
-`index.html`을 브라우저로 열면 됩니다. 별도 설치나 빌드 과정, 서버, 외부 폰트가 필요하지 않습니다.
+배포된 GitHub Pages에서 바로 실행합니다. 로컬에서는 `python -m http.server 8766 --bind 127.0.0.1`로 이 폴더를 제공한 뒤 `http://127.0.0.1:8766/`을 엽니다. 3D 모형은 HTTP를 통해 읽으므로 파일을 직접 여는 `file://` 실행은 지원하지 않습니다. 배포할 때 별도 빌드는 필요하지 않습니다.
+
+## 3D 인체 탐색
+
+전신에서 머리·목 / 상체·장기 / 어깨·팔·손 / 골반·생식기 / 다리·무릎 / 발목·발로 확대합니다. 드래그로 자유 회전하고 ＋/−, Ctrl+휠, 핀치로 확대·축소합니다. 앞·뒤·좌·우 바로가기, 전신으로 초기화, 넓게 보기, 큰 부위 이름 버튼과 자료 보기·지도 복귀를 제공합니다. 뼈·근육·장기 표시와 남녀 모형 전환도 가능합니다. 기존 2D 지도와 전체 부위 목록은 접어 둔 보조 경로입니다.
+
+`anatomy-male.glb`, `anatomy-female.glb`, `lung-surfaces.glb`, `anatomy-viewer.js`는 모두 저장소 내부에서 읽습니다. 남성 모형을 먼저 읽고 여성 모형은 선택할 때 읽습니다. Three.js·모델은 CDN 실행 경로에 의존하지 않습니다. 3D 표시를 사용할 수 없는 환경에서도 구역·이름 버튼으로 자료를 선택할 수 있습니다.
+
+3D 코드를 변경하면 `npm install --ignore-scripts` 후 `npm run build:3d`를 실행합니다. `anatomy-viewer-src.mjs`와 `anatomy-regions.mjs`가 소스이고 `anatomy-viewer.js`는 배포용 묶음입니다. 고정 버전은 package.json에 기재했습니다. 모형 출처·수정 내역은 `MODEL-PROVENANCE.md`, 원본 저작권 고지는 `MODEL-ATTRIBUTION.md`, 라이선스는 `MODEL-LICENSE.md`를 확인합니다.
 
 ## 현재 자료
 

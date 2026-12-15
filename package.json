@@ -1,0 +1,8 @@
+{
+  "name": "hospital-body-guide",
+  "version": "0.7.0",
+  "private": true,
+  "description": "원무팀 의학용어 참고집과 회전 가능한 3D 인체 탐색기",
+  "scripts": {"build:3d": "node build-3d.mjs"},
+  "devDependencies": {"esbuild": "0.28.2", "open-anatomy-3d": "0.1.0", "three": "0.187.0"}
+}
