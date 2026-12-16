@@ -12,7 +12,7 @@ const byKey=Object.fromEntries(catalog.map(x=>[x.key,x]));
 const state={sex:'male',layer:'body',group:'all',selected:'',organ:'',side:'',label:'',loaded:false,interaction:'rotate'};
 let renderer,controls,camera,scene,currentModel,height=1.75,animation=null,frame=0,visible=true,hovered=null;
 let selectedMesh=null,down=null,loadSerial=0,lastAngle=0,pendingBounds=null;
-let lungTemplatePromise=null,pickMeshes=[];
+let lungTemplatePromise=null,pickMeshes=[],pickedPoint=null;
 const cache=new Map(),boxes=new Map(),ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const originalParent=shell.parentNode,placeholder=document.createComment('3D explorer home');
@@ -26,13 +26,13 @@ function updateControls(){
  el('anatomy-path').textContent=state.group==='all'?'전신 · 큰 구역부터 선택하세요':`전신 / ${GROUPS[state.group].label} 확대`;
  const keys=state.group==='all'?[]:GROUPS[state.group].regions;
  el('anatomy-region-choices').innerHTML=state.group==='all'?Object.entries(GROUPS).filter(([k])=>k!=='all').map(([k,g])=>`<button type="button" data-focus-group="${k}">${g.label} ↗</button>`).join(''):keys.map(k=>`<button type="button" data-region="${k}" aria-pressed="${state.selected===k}">${REGION_NAMES[k]}</button>`).join('');
- el('anatomy-choice-title').textContent=state.group==='all'?'어느 부위를 볼까요?':'세부 부위 선택';
+ el('anatomy-choice-title').textContent=state.group==='all'?'모형을 누르면 바로 열립니다':'이름으로 바로 선택';
  el('anatomy-choice-guide').hidden=true;
  shell.querySelectorAll('[data-interaction]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.interaction===state.interaction)));
  const selectedHere=state.selected&&(state.group==='all'||keys.includes(state.selected));
  el('anatomy-read').disabled=!selectedHere;
- el('anatomy-read').textContent=selectedHere?`${state.label||REGION_NAMES[state.selected]} 자료 보기 ↓`:'부위를 선택하면 자료를 볼 수 있어요';
- el('anatomy-selected').textContent=selectedHere?`선택: ${state.label||REGION_NAMES[state.selected]}${state.side==='left'?' · 환자 왼쪽':state.side==='right'?' · 환자 오른쪽':''}`:'모형을 눌러 확대하거나 아래 이름을 선택하세요.';
+ el('anatomy-read').textContent=selectedHere?`${state.label||REGION_NAMES[state.selected]} 자료 다시 보기`:'부위를 누르면 바로 자료가 열립니다';
+ el('anatomy-selected').textContent=selectedHere?`선택: ${state.label||REGION_NAMES[state.selected]}${state.side==='left'?' · 환자 왼쪽':state.side==='right'?' · 환자 오른쪽':''}`:'모형을 한 번 누르면 자료가 바로 열립니다. 이름 버튼으로 골라도 됩니다.';
 }
 function requestFrame(){if(!frame)frame=requestAnimationFrame(draw);}
 function draw(now){
@@ -47,6 +47,8 @@ function draw(now){
  const offset=camera.position.clone().sub(controls.target),angle=Math.atan2(offset.x,offset.z);
  if(Math.abs(angle-lastAngle)>.025){lastAngle=angle;const degrees=Math.round(THREE.MathUtils.radToDeg(angle));host.dataset.azimuth=String(degrees);el('anatomy-orientation').textContent=`${Math.abs(degrees)<40?'앞면':Math.abs(degrees)>140?'뒷면':degrees>0?'환자의 왼쪽 면':'환자의 오른쪽 면'} · 드래그로 자유 회전`;}
  host.dataset.distance=camera.position.distanceTo(controls.target).toFixed(3);
+ const marker=el('anatomy-picked-marker');
+ if(pickedPoint&&state.selected&&state.group===groupForRegion(state.selected)){const p=pickedPoint.clone().project(camera);marker.hidden=p.z>1||p.z< -1||Math.abs(p.x)>1||Math.abs(p.y)>1;marker.style.left=((p.x+1)/2*host.clientWidth)+'px';marker.style.top=((1-p.y)/2*host.clientHeight)+'px';}else marker.hidden=true;
  if(animation||moved)requestFrame();
 }
 function fit(box,direction=null){
@@ -73,7 +75,7 @@ function groupBox(group){
 function setGroup(group,focus=true){
  if(!GROUPS[group])return;state.group=group;updateControls();
  if(focus&&state.loaded)fit(groupBox(group));
- if(state.loaded)say(group==='all'?'전신입니다. 큰 구역을 누르거나 모형을 눌러 확대하세요.':`${GROUPS[group].label}을 확대했습니다. 회전하며 부위를 고르세요.`);
+ if(state.loaded)say(group==='all'?'모형의 부위를 한 번 누르면 그림과 용어가 바로 열립니다.':`${GROUPS[group].label} 확대 보기입니다. 모형이나 부위 이름을 누르면 자료가 열립니다.`);
 }
 function setHighlight(mesh,kind){
  if(!mesh?.material?.emissive)return;
@@ -105,10 +107,9 @@ function hitDestination(hit){
 }
 function selectHit(hit){
  const d=hitDestination(hit);if(!d)return;
- if(state.group==='all'&&state.layer==='body'){setGroup(groupForRegion(d.region));return;}
  if(selectedMesh)setHighlight(selectedMesh,'none');selectedMesh=hit.object;setHighlight(selectedMesh,'selected');
  window.selectAtlasStructure(d.region,d.organ,d.side);
- label.textContent=`${d.label} 선택 · 자료 보기 버튼을 누르세요.`;
+ pickedPoint=hit.point.clone();label.textContent=`${d.label} 선택됨 · 관련 자료를 열었습니다.`;requestFrame();
 }
 async function loadModel(sex){
  const serial=++loadSerial;state.loaded=false;state.sex=sex;updateControls();host.setAttribute('aria-busy','true');say(`${sex==='male'?'남성':'여성'} 3D 모형을 불러오는 중입니다…`);
@@ -148,9 +149,10 @@ function resize(){
 function panModel(dx,dy){if(!camera)return;animation=null;const pixels=2*camera.position.distanceTo(controls.target)*Math.tan(THREE.MathUtils.degToRad(camera.fov/2))/Math.max(host.clientHeight,1),delta=new THREE.Vector3(dx*pixels,dy*pixels,0).applyQuaternion(camera.quaternion);camera.position.sub(delta);controls.target.sub(delta);controls.update();requestFrame();}
 function chooseRegion(detail){
  state.selected=detail.region;state.organ=detail.organ||'';state.side=detail.side||'';state.label=detail.label||REGION_NAMES[detail.region];
- state.group=groupForRegion(detail.region);updateControls();
+ state.group=groupForRegion(detail.region);updateControls();el('anatomy-picked').textContent=`✓ ${state.label}${state.side==='left'?' · 환자 왼쪽':state.side==='right'?' · 환자 오른쪽':''} 선택됨`;el('anatomy-picked').hidden=false;
+ label.textContent=`${state.label} 선택됨 · 관련 자료를 열었습니다.`;
  if(state.loaded){const regionBox=new THREE.Box3();for(const[key,b]of boxes){const d=destination(key);if(d?.region===detail.region&&(!detail.side||!d.side||d.side===detail.side))regionBox.union(b);}
-  if(regionBox.isEmpty())fit(groupBox(state.group));else fit(regionBox);
+  const focusBox=regionBox.isEmpty()?groupBox(state.group):regionBox;pickedPoint=focusBox.getCenter(new THREE.Vector3());fit(focusBox);
  }
 }
 function openExpanded(){if(dialog.open)return;el('explorer-dialog-content').append(shell);dialog.showModal();el('anatomy-expand').hidden=true;el('anatomy-collapse').hidden=false;el('anatomy-collapse').focus();resize();if(state.loaded)fit(groupBox(state.group));}
@@ -159,20 +161,20 @@ dialog.addEventListener('close',restoreInline);
 document.addEventListener('atlas-region-selected',e=>chooseRegion(e.detail));
 shell.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.focusGroup)setGroup(b.dataset.focusGroup);
+ if(b.dataset.focusGroup){globalThis.BodyGuideReader?.close({focus:false});setGroup(b.dataset.focusGroup);}
  if(b.dataset.anatomyLayer)setLayer(b.dataset.anatomyLayer);
  if(b.dataset.anatomySex&&b.dataset.anatomySex!==state.sex)loadModel(b.dataset.anatomySex);
  if(b.dataset.camera){const dirs={front:new THREE.Vector3(0,0,1),back:new THREE.Vector3(0,0,-1),left:new THREE.Vector3(1,0,0),right:new THREE.Vector3(-1,0,0)};fit(groupBox(state.group),dirs[b.dataset.camera]);}
- if(b.id==='anatomy-home'){setGroup('all',false);fit(groupBox('all'),new THREE.Vector3(0,0,1));}
+ if(b.id==='anatomy-home'){globalThis.BodyGuideReader?.close({focus:false});setGroup('all',false);fit(groupBox('all'),new THREE.Vector3(0,0,1));}
  if(b.id==='anatomy-fit')fit(pendingBounds||groupBox(state.group));
  if(b.dataset.interaction){state.interaction=b.dataset.interaction;if(controls){controls.mouseButtons.LEFT=state.interaction==='pan'?THREE.MOUSE.PAN:THREE.MOUSE.ROTATE;controls.touches.ONE=state.interaction==='pan'?THREE.TOUCH.PAN:THREE.TOUCH.ROTATE;}updateControls();say(state.interaction==='pan'?'이동 모드: 모형을 끌어 위·아래·좌우 위치를 옮기세요.':'회전 모드: 모형을 끌어 돌려보세요.');}
  if(b.dataset.pan){const moves={up:[0,70],down:[0,-70],left:[-70,0],right:[70,0]};panModel(...moves[b.dataset.pan]);}
  if(b.dataset.zoom&&camera){animation=null;const v=camera.position.clone().sub(controls.target),distance=THREE.MathUtils.clamp(v.length()*Number(b.dataset.zoom),controls.minDistance,controls.maxDistance);camera.position.copy(controls.target).add(v.normalize().multiplyScalar(distance));controls.update();requestFrame();}
  if(b.id==='anatomy-expand')openExpanded();if(b.id==='anatomy-collapse')dialog.close();
  if(b.id==='anatomy-retry')loadModel(state.sex);
- if(b.id==='anatomy-read'){if(dialog.open)dialog.close();el('material-workspace').scrollIntoView({behavior:reducedMotion?'instant':'smooth',block:'start'});el('region-title').focus({preventScroll:true});}
+ if(b.id==='anatomy-read'){if(globalThis.BodyGuideReader){globalThis.BodyGuideReader.open();return;}if(dialog.open)dialog.close();el('material-workspace').scrollIntoView({behavior:reducedMotion?'instant':'smooth',block:'start'});el('region-title').focus({preventScroll:true});}
 });
-document.addEventListener('click',e=>{if(e.target.closest('[data-return-3d]')){shell.scrollIntoView({behavior:reducedMotion?'instant':'smooth',block:'start'});el('anatomy-home').focus({preventScroll:true});}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-return-3d]')){if(globalThis.BodyGuideReader){globalThis.BodyGuideReader.close();return;}shell.scrollIntoView({behavior:reducedMotion?'instant':'smooth',block:'start'});el('anatomy-home').focus({preventScroll:true});}});
 updateControls();
 try{
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -185,9 +187,9 @@ try{
  controls.enableZoom=true;controls.zoomToCursor=true;controls.zoomSpeed=.75;controls.screenSpacePanning=true;controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
  renderer.domElement.addEventListener('wheel',e=>{animation=null;if(!e.shiftKey)return;e.preventDefault();e.stopImmediatePropagation();panModel(-e.deltaX,e.deltaY*.6);},{passive:false,capture:true});
  controls.addEventListener('start',()=>{animation=null;});controls.addEventListener('change',requestFrame);
- renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,time:performance.now()};});
- renderer.domElement.addEventListener('pointermove',e=>{if(down)return;const h=meshFromHit(e);clearHover();if(h){hovered=h.object;if(hovered!==selectedMesh&&h.object.userData.system!=='skin')setHighlight(hovered,'hover');const d=hitDestination(h);label.textContent=d?`${d.label}${d.side==='left'?' · 환자 왼쪽':d.side==='right'?' · 환자 오른쪽':''} · ${state.group==='all'&&state.layer==='body'?'눌러서 확대':'눌러서 선택'}`:'드래그로 회전하세요.';}requestFrame();});
- renderer.domElement.addEventListener('pointerup',e=>{const p=down;down=null;if(!p||Math.hypot(e.clientX-p.x,e.clientY-p.y)>7||performance.now()-p.time>650)return;const h=meshFromHit(e);if(h)selectHit(h);});
+ renderer.domElement.addEventListener('pointerdown',e=>{if(!e.isPrimary){down=null;return;}down={x:e.clientX,y:e.clientY,time:performance.now(),id:e.pointerId};});
+ renderer.domElement.addEventListener('pointermove',e=>{if(down)return;const h=meshFromHit(e);clearHover();if(h){hovered=h.object;if(hovered!==selectedMesh&&h.object.userData.system!=='skin')setHighlight(hovered,'hover');const d=hitDestination(h);label.textContent=d?`${d.label}${d.side==='left'?' · 환자 왼쪽':d.side==='right'?' · 환자 오른쪽':''} · 눌러서 자료 보기`:'드래그로 회전하세요.';}requestFrame();});
+ renderer.domElement.addEventListener('pointerup',e=>{const p=down;down=null;if(!p||p.id!==e.pointerId||Math.hypot(e.clientX-p.x,e.clientY-p.y)>7||performance.now()-p.time>650)return;const h=meshFromHit(e);if(h)selectHit(h);});
  renderer.domElement.addEventListener('pointercancel',()=>{down=null;});renderer.domElement.addEventListener('pointerleave',()=>{clearHover();requestFrame();});
  renderer.domElement.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','Home'].includes(e.key)){e.preventDefault();animation=null;const s=new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));if(e.key==='ArrowLeft')s.theta-=.22;if(e.key==='ArrowRight')s.theta+=.22;if(e.key==='ArrowUp')s.phi=Math.max(.05,s.phi-.15);if(e.key==='ArrowDown')s.phi=Math.min(Math.PI-.05,s.phi+.15);if(e.key==='+'||e.key==='=')s.radius=Math.max(.12,s.radius*.8);if(e.key==='-')s.radius=Math.min(7,s.radius*1.25);camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(s));if(e.key==='Home'){setGroup('all',false);fit(groupBox('all'),new THREE.Vector3(0,0,1));}requestFrame();}});
  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();say('3D 표시가 중단되었습니다. 새로고침하거나 부위 이름 버튼으로 자료를 보세요.');});

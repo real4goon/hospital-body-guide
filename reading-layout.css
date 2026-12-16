@@ -1,0 +1,85 @@
+/* Selection and reading share the same screen. */
+.anatomy-body{height:clamp(460px,calc(100dvh - 310px),730px);grid-template-columns:minmax(330px,.95fr) minmax(390px,1.05fr);min-height:0;overflow:hidden}
+.anatomy-body>.anatomy-stage{display:flex;flex-direction:column;min-height:0;padding-bottom:10px}
+.anatomy-body .anatomy-canvas{height:auto;min-height:240px;flex:1}
+.anatomy-body>.anatomy-choices{overflow:auto;min-height:0;padding:24px}
+.anatomy-explorer.has-reference .anatomy-body{grid-template-columns:minmax(310px,.76fr) minmax(440px,1.24fr)}
+.anatomy-explorer.has-reference .anatomy-choices{display:none}
+.anatomy-camera{gap:7px;padding:6px 10px;align-items:center}
+.anatomy-camera button{font-size:12px;min-height:42px;padding:6px 9px}
+.anatomy-extra-controls{position:relative;font-size:12px;color:#795263}
+.anatomy-extra-controls>summary{cursor:pointer;min-height:42px;display:flex;align-items:center;border:1px solid #dfccd6;border-radius:8px;background:white;padding:7px 12px;list-style:none}
+.anatomy-extra-controls>summary::after{content:'＋';margin-left:9px}.anatomy-extra-controls[open]>summary::after{content:'−'}
+.anatomy-extra-grid{position:absolute;z-index:5;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);width:max-content;max-width:310px;padding:12px;background:#fff;border:1px solid #dfccd6;border-radius:12px;box-shadow:0 8px 30px #58304426;display:grid;gap:9px}
+.anatomy-extra-grid>div{display:flex;justify-content:center;gap:5px;flex-wrap:wrap}
+.anatomy-hover{font-size:13px;min-height:28px;padding:3px 12px}
+.anatomy-picked{position:absolute;z-index:3;left:14px;top:12px;max-width:calc(100% - 28px);background:#a72e4e;color:white;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:700;pointer-events:none;box-shadow:0 3px 12px #70274026}
+.anatomy-picked[hidden],.anatomy-picked-marker[hidden],.anatomy-reference[hidden]{display:none!important}
+.anatomy-picked-marker{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:29px;height:29px;border-radius:50%;border:3px solid #b3264a;box-shadow:0 0 0 5px #ffffffc4,0 0 0 7px #b3264a70;background:#b3264a24}
+.anatomy-reference{min-width:0;min-height:0;border-left:1px solid #e4d5de;background:#fffcfd;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
+.anatomy-reference [hidden]{display:none!important}
+.reference-filters{margin:0 0 10px;padding:0;border:1px solid #e4d1db;border-radius:8px;background:white;font-size:13px;line-height:1.5}
+.reference-filters>summary{min-height:38px;padding:8px 12px;color:#886074;cursor:pointer}
+.reference-filter-content{padding:5px 12px 0}.reference-filter-content .organ-heading{display:block;font-size:13px}.reference-filter-content .organ-heading span{display:none}
+.reference-heading{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;background:#fff3f7;border-bottom:1px solid #e6cbd7}
+.reference-heading h3{margin:2px 0 0;font-size:20px;color:#7f2d49;letter-spacing:-.5px;outline:none}
+.reference-kicker{display:flex;gap:9px;font-size:12px;color:#956c80}.reference-kicker>span:first-child::before{content:'✓ ';color:#b73350;font-weight:700}
+.reference-heading button{flex:none;min-height:44px;padding:9px 12px;background:#fff;border:1px solid #d9b5c6;color:#913853;border-radius:8px;font-size:13px;font-weight:600}
+.reference-body{overflow-y:auto;min-height:0;flex:1;overscroll-behavior:contain;scrollbar-width:thin;padding:20px;scroll-padding-top:16px}
+.reference-body .workspace{max-width:none;margin:0}
+.reference-body .breadcrumb,.reference-body .section-head,.reference-body .return-3d{display:none}
+.reference-body .categories{margin:0 0 13px;gap:6px;flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 5px}
+.reference-body .categories button{white-space:nowrap;font-size:12px;padding:7px 12px;min-height:38px}
+.reference-body .topic-index{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;margin:0 0 15px;padding:0 0 6px;scrollbar-width:thin}
+.reference-body .topic-index:empty{display:none}
+.reference-body .topic-index a{display:block;flex:0 0 auto;max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #dec1cf;background:#fff;border-radius:9px;font-size:13px;line-height:1.55;color:#775463;padding:10px 12px;text-decoration:none;min-height:42px}
+.reference-body .topic-index a[aria-selected=true]{color:white;background:#ae3452;border-color:#ae3452}
+.reference-body .card{margin:0 0 5px;border-radius:12px;box-shadow:none}
+.reference-body .card[hidden]{display:none}
+.reference-body .card-top{padding:15px 18px 12px}
+.reference-body .card-top>.tag{display:none}
+.reference-body .card h3{font-size:21px;line-height:1.5;margin:0 0 5px}
+.reference-body .card .summary{font-size:14px;line-height:1.75}
+.reference-body .figure{margin:0 13px 15px;padding:10px;background:#fff;overflow:auto}
+.reference-body .figure img.atlas-image{max-height:310px;object-fit:contain;aspect-ratio:auto;width:100%}
+.reference-body .figure svg{min-width:0;max-height:310px;object-fit:contain}
+.reference-body .figure figcaption{font-size:11px;line-height:1.7}
+.reference-body .figure button{min-height:38px;padding:6px 10px}
+.reference-body .content{padding:0 20px 20px;font-size:14px}
+.reference-body .tip{font-size:14px;line-height:1.8;padding:13px 15px}
+.reference-body th,.reference-body td{font-size:13px;line-height:1.75;padding:10px}
+.reference-body .organ-picker{padding:14px;margin:0 0 15px}
+.reference-body .organ-picker h3{font-size:16px}.reference-body .organ-buttons{gap:6px}.reference-body .organ-buttons button{min-height:38px;padding:8px;font-size:12px}
+.reference-body .original-reproductive img.atlas-image{max-height:none}
+#reference-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;padding:0;border:0;border-radius:0;background:#fffcfd;overflow:hidden}
+#reference-dialog::backdrop{background:#3c243b70}
+#reference-dialog-content{height:100%;min-height:0}
+#reference-dialog .anatomy-reference{height:100%;border:0}
+#reference-dialog .reference-heading{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:14px;position:relative;z-index:1}
+#reference-dialog .reference-body{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+#explorer-dialog .anatomy-reference{height:100%;min-height:0}
+@media(min-width:851px){.anatomy-explorer.has-reference>.anatomy-group-tabs,.anatomy-explorer.has-reference>.anatomy-toolbar{display:none}.anatomy-explorer.has-reference>.anatomy-heading{padding:13px 20px}.anatomy-explorer.has-reference>.anatomy-heading .eyebrow{display:none}.anatomy-explorer.has-reference>.anatomy-heading h2{font-size:22px;margin:0}.anatomy-explorer.has-reference .anatomy-body{height:clamp(470px,calc(100dvh - 150px),850px)}#explorer-dialog .anatomy-body,#explorer-dialog .anatomy-explorer.has-reference .anatomy-body{min-height:0;height:auto}#explorer-dialog .anatomy-canvas{min-height:180px}}
+@media(max-width:1050px) and (min-width:851px){.anatomy-heading{padding:16px 20px}.anatomy-body{grid-template-columns:minmax(300px,.9fr) minmax(340px,1.1fr)}.anatomy-explorer.has-reference .anatomy-body{grid-template-columns:minmax(280px,.75fr) minmax(390px,1.25fr)}.anatomy-group-tabs{padding:0 18px 13px}.anatomy-toolbar{padding:10px 18px}.anatomy-camera{gap:5px}.anatomy-camera button{font-size:11px;padding:6px 7px}.reference-body{padding:14px}.reference-heading{padding:13px 15px}}
+@media(max-width:850px){
+ .anatomy-body,.anatomy-explorer.has-reference .anatomy-body{display:block;height:auto;overflow:visible}
+ .anatomy-body>.anatomy-stage{display:block;padding-bottom:8px}
+ .anatomy-body .anatomy-canvas{height:clamp(285px,43dvh,430px);min-height:0}
+ .anatomy-heading{padding:15px 16px}.anatomy-heading .eyebrow{display:none}.anatomy-heading h2{font-size:22px;margin:0}
+ .anatomy-group-tabs{display:flex;overflow:auto;gap:6px;padding:0 14px 12px;scrollbar-width:thin}.anatomy-group-tabs button{flex:0 0 auto;min-width:96px;min-height:44px;padding:7px 10px;font-size:12px}
+ .anatomy-toolbar{padding:10px 14px;gap:7px}.anatomy-toolbar button{font-size:11px;min-height:39px;padding:8px 10px}
+ .anatomy-camera{display:flex;gap:6px;padding:6px 9px}.anatomy-camera button{min-height:42px;min-width:42px;font-size:11px;padding:6px 8px}
+ .anatomy-extra-controls>summary{min-height:42px;font-size:11px;padding:7px 10px}
+ .anatomy-body>.anatomy-choices{border-left:0;border-top:1px solid #eadce4;padding:19px 18px;overflow:visible}
+ .anatomy-explorer.has-reference .anatomy-choices{display:block}
+ .anatomy-body>.anatomy-reference{display:none}
+ #explorer-dialog .anatomy-canvas{height:43dvh;min-height:270px}
+ .reference-heading{padding:14px 16px;gap:8px}.reference-heading h3{font-size:19px}.reference-heading button{font-size:12px;padding:8px 10px}
+ .reference-body{padding:15px 12px}.reference-body .card h3{font-size:20px}.reference-body .card-top{padding:17px 16px 12px}.reference-body .content{padding:0 15px 18px}.reference-body .figure{margin:0 9px 12px;padding:7px}
+ .reference-body .figure img.atlas-image,.reference-body .figure svg{max-height:300px}
+ .reference-body .categories button{min-height:40px;font-size:12px}
+ .reference-body .organ-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .reference-body .reproductive-zoom .reproductive-map{max-height:none}
+ .anatomy-picked{font-size:12px;padding:7px 10px;top:10px;left:10px;max-width:calc(100% - 20px)}
+}
+@media print{.anatomy-explorer{display:block!important}.anatomy-stage,.anatomy-choices,.anatomy-heading,.anatomy-group-tabs,.anatomy-toolbar,.anatomy-credit,.reference-heading{display:none!important}.anatomy-body,.reference-body{display:block;height:auto;overflow:visible;padding:0}.anatomy-reference{display:block!important;border:0}.reference-body .card[hidden]{display:block}.reference-body .figure img.atlas-image{max-height:none}}
+@container(min-width:740px){.reference-body .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.reference-body .card-top{grid-column:1/-1}.reference-body .figure{grid-column:1;margin:0 5px 15px 12px}.reference-body .content{grid-column:2;min-width:0;padding-left:12px}.reference-body .figure img.atlas-image,.reference-body .figure svg{max-height:370px}}

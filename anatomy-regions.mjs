@@ -38,7 +38,7 @@ export function destination(key){
 export function surfaceDestination(point,height=1.75,sex='male',rear=false){
  const y=point.y/height,x=Math.abs(point.x)/height;
  const side=point.x>=0?'left':'right';let region;
- if(y>.885)region=rear?'head':'face';else if(y>.817)region='neck';
+ if(y>.96)region='head';else if(y>.885)region=rear?'head':'face';else if(y>.817)region='neck';
  else if(x>(sex==='female'?.092:.098)&&y>.40){
   if(y>.75)region='shoulder';else if(y>.665)region='upperarm';else if(y>.625)region='elbow';else if(y>.53)region='forearm';else if(y>.495)region='wrist';else if(y>.455)region='hand';else region='fingers';
  }else if(y>.66)region=rear?'spine':'chest';else if(y>.55)region=rear?'spine':'abdomen';else if(y>.455)region='pelvis';else if(y>.29)region='thigh';else if(y>.235)region='knee';else if(y>.075)region='lowerleg';else if(y>.025)region='ankle';else region='foot';
